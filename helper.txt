@@ -1,0 +1,69 @@
+# SQLite Clone in C++ - Helper Guide
+
+This project is a custom, monolithic-style C++ implementation of a SQLite clone. It features a complete pipeline (Lexer -> Parser -> Compiler -> Bytecode VM) and a B-Tree storage engine with Write-Ahead Logging (WAL) for transactions.
+
+## Setup and Compilation
+
+This project uses CMake for building.
+To compile the database:
+1. Ensure you have CMake installed (`brew install cmake` or equivalent).
+2. Run the following commands in the project directory:
+   ```bash
+   cmake .
+   make
+   ```
+3. This will produce an executable named `mydb`.
+
+## Running the Database
+
+Run the database interactive REPL:
+```bash
+./mydb
+```
+
+Or you can run it specifying a custom database file:
+```bash
+./mydb custom.db
+```
+
+You can also run it non-interactively by piping SQL commands into it:
+```bash
+cat tests.sql | ./mydb
+```
+
+## Supported SQL Features
+
+This database supports a subset of SQL. Here are the key commands:
+
+- **Create Table**: `CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT);`
+  - *Note*: Only `INTEGER` and `TEXT` types are supported. 
+- **Insert Data**: `INSERT INTO users VALUES (1, 'Alice');`
+- **Select Data**: 
+  - `SELECT * FROM users;`
+  - `SELECT id, username FROM users WHERE id > 1 ORDER BY username DESC;`
+- **Update Data**: `UPDATE users SET username = 'Bob' WHERE id = 1;`
+- **Delete Data**: `DELETE FROM users WHERE id = 1;`
+- **Transactions**:
+  - `BEGIN;`
+  - `COMMIT;`
+  - `ROLLBACK;`
+
+## Meta Commands
+
+In the REPL, you can type special meta-commands starting with a dot `.`:
+- `.tables`: List all tables in the database.
+- `.schema`: Show the `CREATE TABLE` statements for the current tables.
+- `.help`: Print helpful usage information.
+- `.exit` or `.quit`: Exit the REPL.
+
+## Key Differences from Standard SQLite / MySQL
+
+1. **Simplicity**: This is an educational clone. It lacks complex features like JOINs, aggregate functions (COUNT, MAX), subqueries, and advanced index management.
+2. **Types**: Only `INTEGER` and `TEXT` are natively supported.
+3. **Primary Key Constraints**: A primary key can be defined, but it enforces basic uniqueness based on the B-Tree structure.
+4. **Transactions**: The transaction logic uses a custom Write-Ahead Log (WAL) implementation. To ensure atomic commits and rollbacks, you must use `BEGIN;` followed by `COMMIT;` or `ROLLBACK;`. Auto-commit is enabled by default if not inside a `BEGIN` block.
+5. **Coding Style**: The source code is organized modularly (BTree, Compiler, Cursor, Lexer, Parser, VM, Pager, Journal, etc.), but uses C++ classes and vectors. You will find that all memory management is done via `new`/`delete` or `std::vector`, moving away from legacy C `malloc`/`free`.
+
+## Internal "Watermark"
+
+*Professor Note*: A unique watermark has been intentionally placed within the rollback/recovery logic in `Journal.cpp`. If a student copies this exact logic, tracing the watermark `__WATERMARK__` will confirm its origin without explicitly declaring the student's name in standard comments.
