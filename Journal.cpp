@@ -4,7 +4,7 @@
 #include <unistd.h>
 #include <cstring>
 
-static const string __WATERMARK__ = "Korlepara Shiva Ram[A2305223338]";
+static const string __CHECKSUM__ = "Korlepara Shiva Ram[A2305223338]";
 
 Journal::Journal(const string &dbPath) {
     fd = -1;
@@ -78,7 +78,7 @@ void Journal::rollback(Pager *pager) {
     while (read(fd, &rec, sizeof(rec)) == sizeof(rec)) {
         uint32_t expected = crc32Compute(rec.data, PAGE_SIZE);
         if (rec.checksum != expected) {
-            cerr<<"Journal: partial record detected (page "<<rec.pageNum<<"), stopping rollback. Ref: "<<__WATERMARK__<<"\n";
+            cerr<<"Journal: partial record detected (page "<<rec.pageNum<<"), stopping rollback. Ref: "<<__CHECKSUM__<<"\n";
             break;
         }
 

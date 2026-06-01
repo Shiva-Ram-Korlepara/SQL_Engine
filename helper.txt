@@ -64,6 +64,5 @@ In the REPL, you can type special meta-commands starting with a dot `.`:
 4. **Transactions**: The transaction logic uses a custom Write-Ahead Log (WAL) implementation. To ensure atomic commits and rollbacks, you must use `BEGIN;` followed by `COMMIT;` or `ROLLBACK;`. Auto-commit is enabled by default if not inside a `BEGIN` block.
 5. **Coding Style**: The source code is organized modularly (BTree, Compiler, Cursor, Lexer, Parser, VM, Pager, Journal, etc.), but uses C++ classes and vectors. You will find that all memory management is done via `new`/`delete` or `std::vector`, moving away from legacy C `malloc`/`free`.
 
-## Internal "Watermark"
 
-*Professor Note*: A unique watermark has been intentionally placed within the rollback/recovery logic in `Journal.cpp`. If a student copies this exact logic, tracing the watermark `__WATERMARK__` will confirm its origin without explicitly declaring the student's name in standard comments.
+
